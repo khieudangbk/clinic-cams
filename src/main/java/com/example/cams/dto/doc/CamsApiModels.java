@@ -126,7 +126,17 @@ public final class CamsApiModels {
             List<ScheduleInfo> schedules) {
     }
 
+    @Schema(description = "Khung giờ còn trống.")
+    public record SlotInfo(
+            @Schema(example = "101") long id,
+            @JsonProperty("doctor_id") @Schema(description = "Chỉ có ở /api/slots.", example = "2") Long doctorId,
+            @JsonProperty("starts_at") @Schema(example = "2026-11-24T08:00+07:00") String startsAt,
+            @JsonProperty("ends_at") @Schema(example = "2026-11-24T08:30+07:00") String endsAt) {
+    }
 
+    @Schema(description = "Danh sách khung giờ còn trống trong ngày.")
+    public record SlotsResponse(List<SlotInfo> slots) {
+    }
 
     // ---------------------------------------------------------------- appointments
 
@@ -147,7 +157,20 @@ public final class CamsApiModels {
 
     // ---------------------------------------------------------------- schedules & admin
 
+    @Schema(description = "Mẫu giờ làm việc tuần của bác sĩ.")
+    public record SaveScheduleRequest(
+            @JsonProperty("doctor_id") @Schema(description = "Id bác sĩ đang hoạt động.", example = "2") long doctorId,
+            @Schema(description = "Danh sách ngày làm việc không rỗng, mỗi phần tử 0-5 (0=Thứ Hai ... 5=Thứ Bảy).",
+                    example = "[0,1,2,3,4]") List<Integer> weekdays,
+            @JsonProperty("start_time") @Schema(description = "HH:mm, từ 07:00.", example = "08:00") String startTime,
+            @JsonProperty("end_time") @Schema(description = "HH:mm, sau start_time và không quá 17:00.", example = "16:00") String endTime) {
+    }
 
+    @Schema(description = "Kết quả lưu mẫu tuần.")
+    public record SaveScheduleResponse(
+            @Schema(example = "true") boolean ok,
+            @Schema(example = "Đã lưu mẫu tuần. Lịch hẹn đã tồn tại được giữ nguyên.") String message) {
+    }
 
 
 
