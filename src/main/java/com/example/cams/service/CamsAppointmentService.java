@@ -35,6 +35,9 @@ import static com.example.cams.util.CamsValidation.text;
 @Service
 public class CamsAppointmentService {
 
+    private static final Pattern PHONE = Pattern.compile("[+0-9 ()-]{8,20}");
+    private static final Set<String> BOOKING_DETAIL_KEYS = Set.of("booking_for", "name", "phone", "birth_year",
+            "gender", "province", "ward", "address", "extra_note", "payment");
 
     private final CamsAppointmentRepository appointmentRepository;
     private final CamsSlotRepository slotRepository;
@@ -59,6 +62,10 @@ public class CamsAppointmentService {
         this.auditRepository = auditRepository;
         this.catalogService = catalogService;
         this.clock = clock;
+    }
+
+    private int setting(String key) {
+        return catalogService.settingsMap().get(key);
     }
 
     /** Mirrors Application.appointment(): loads a row and checks the caller may see it. */
@@ -109,8 +116,10 @@ public class CamsAppointmentService {
             json.put("starts_at", slot == null ? null : CamsTime.stamp(slot.getStartsAt()));
             json.put("ends_at", slot == null ? null : CamsTime.stamp(slot.getEndsAt()));
             json.put("doctor_name", doctor == null ? null : doctor.getName());
-            json.put("patient_name", patient == null ? null : patient.getName());
-            json.put("patient_phone", patient == null ? null : patient.getPhone());
+            json.put("patient_name", !a.getPatientNameOverride().isEmpty() ? a.getPatientNameOverride()
+                    : patient == null ? null : patient.getName());
+            json.put("patient_phone", !a.getPatientPhoneOverride().isEmpty() ? a.getPatientPhoneOverride()
+                    : patient == null ? null : patient.getPhone());
             json.put("status", a.getStatus().name());
             json.put("channel", a.getChannel().name());
             json.put("reason", a.getReason());
@@ -118,6 +127,7 @@ public class CamsAppointmentService {
             json.put("created_by", a.getCreatedBy());
             json.put("created_at", CamsTime.stamp(a.getCreatedAt()));
             json.put("doctor_on_leave", onLeave ? 1 : 0);
+            json.put("booking_details", a.getBookingDetails());
             return json;
         }).toList();
     }
@@ -138,6 +148,106 @@ public class CamsAppointmentService {
                         Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(m -> (Long) m.get("id"), Comparator.reverseOrder()))
                 .toList();
+    }
+
+    @Transactional
+    public Map<String, Object> create(CamsUser actor, Map<String, Object> data) {
+        long slotId = integer(data.get("slot_id"), "Khung giờ");
+        String reason = text(data.get("reason"), "Lý do khám", 500);
+        CamsSlot slot = catalogService.validateSlot(slotId, null);
+
+        Long patientId;
+        AppointmentStatus status;
+        BookingChannel channel;
+        if (actor.getRole() == CamsRole.patient) {
+            patientId = actor.getId();
+            status = AppointmentStatus.pending;
+            channel = BookingChannel.online;
+            long activeCount = appointmentRepository.countByPatientIdAndStatusIn(patientId, ACTIVE_STATUSES);
+            require(activeCount < setting("max_active"), "Đã đạt giới hạn lịch hẹn chưa khám.", 409);
+        } else if (actor.getRole() == CamsRole.receptionist) {
+            String guestName = text(data.get("patient_name"), "Họ tên bệnh nhân", 100);
+            String guestPhone = text(data.get("patient_phone"), "Điện thoại bệnh nhân", 20, 8);
+            require(PHONE.matcher(guestPhone).matches(), "Số điện thoại không hợp lệ.");
+            String existingEmail = text(data.getOrDefault("patient_email", ""), "Email bệnh nhân", 150, 0)
+                    .toLowerCase();
+            if (!existingEmail.isEmpty()) {
+                CamsUser existing = userRepository.findByEmailAndRoleAndActiveTrue(existingEmail, CamsRole.patient)
+                        .orElseThrow(() -> new CamsApiException(404, "Không tìm thấy tài khoản bệnh nhân theo email."));
+                patientId = existing.getId();
+            } else {
+                CamsUser guest = new CamsUser();
+                guest.setName(guestName);
+                guest.setRole(CamsRole.patient);
+                guest.setPhone(guestPhone);
+                patientId = userRepository.save(guest).getId();
+            }
+            status = AppointmentStatus.confirmed;
+            channel = BookingChannel.staff;
+        } else {
+            throw new CamsApiException(403, "Bạn không có quyền thực hiện thao tác này.", "forbidden");
+        }
+
+        Map<String, Object> clean = cleanBookingDetails(data.get("booking_details"));
+        String overrideName = "", overridePhone = "";
+        if (!clean.isEmpty()) {
+            Object bookingFor = clean.get("booking_for");
+            require("self".equals(bookingFor) || "relative".equals(bookingFor), "Chọn người khám hợp lệ.");
+            overrideName = text(clean.get("name"), "Họ tên người khám", 100);
+            overridePhone = text(clean.get("phone"), "Điện thoại người khám", 20, 8);
+            require(PHONE.matcher(overridePhone).matches(), "Số điện thoại không hợp lệ.");
+            Object gender = clean.getOrDefault("gender", "");
+            require(Set.of("", "male", "female", "other").contains(gender), "Giới tính không hợp lệ.");
+            require("at_clinic".equals(clean.getOrDefault("payment", "at_clinic")),
+                    "Chỉ hỗ trợ thanh toán tại cơ sở.");
+            if (clean.get("birth_year") != null && !String.valueOf(clean.get("birth_year")).isEmpty()) {
+                long year = integer(clean.get("birth_year"), "Năm sinh");
+                require(year >= 1900 && year <= clock.now().getYear(), "Năm sinh không hợp lệ.");
+            }
+        }
+
+        CamsAppointment appointment = new CamsAppointment();
+        appointment.setPatientId(patientId);
+        appointment.setSlotId(slot.getId());
+        appointment.setChannel(channel);
+        appointment.setStatus(status);
+        appointment.setReason(reason);
+        appointment.setCreatedBy(actor.getId());
+        appointment.setCreatedAt(clock.now());
+        appointment.setBookingDetails(clean.isEmpty() ? "" : writeJson(clean));
+        appointment.setPatientNameOverride(overrideName);
+        appointment.setPatientPhoneOverride(overridePhone);
+        appointmentRepository.save(appointment);
+
+        Map<String, Object> after = toJson(appointment);
+        audit(appointment.getId(), actor, "create", Map.of(), after, "Tạo lịch " + channel.name());
+        return after;
+    }
+
+    @Transactional
+    public Map<String, Object> transition(Long id, String action, CamsUser actor, Map<String, Object> data) {
+        CamsAppointment appointment = getForUser(id, actor);
+        Map<String, Object> before = toJson(appointment);
+        String reason;
+
+        {
+            require(actor.getRole() == CamsRole.receptionist, "Bạn không có quyền thực hiện thao tác này.", 403,
+                    "forbidden");
+            Map<String, AppointmentStatus[]> transitions = Map.of(
+                    "approve", new AppointmentStatus[] { AppointmentStatus.pending, AppointmentStatus.confirmed },
+                    "reject", new AppointmentStatus[] { AppointmentStatus.pending, AppointmentStatus.cancelled });
+            AppointmentStatus[] pair = transitions.get(action);
+            require(pair != null, "Không tìm thấy chức năng.", 404, "not_found");
+            require(appointment.getStatus() == pair[0], "Chuyển trạng thái không hợp lệ.", 409, "invalid_transition");
+            reason = action.equals("reject") ? text(data.get("reason"), "Lý do từ chối", 300)
+                    : "Chuyển trạng thái " + pair[1].name();
+            appointment.setStatus(pair[1]);
+        }
+
+        appointmentRepository.save(appointment);
+        Map<String, Object> after = toJson(appointment);
+        audit(appointment.getId(), actor, action, before, after, reason);
+        return after;
     }
 
     public List<Map<String, Object>> auditTrail(Long appointmentId, CamsUser actor) {
@@ -169,6 +279,22 @@ public class CamsAppointmentService {
         entry.setReason(reason);
         entry.setCreatedAt(clock.now());
         auditRepository.save(entry);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> cleanBookingDetails(Object raw) {
+        if (raw == null) {
+            return Map.of();
+        }
+        require(raw instanceof Map, "Thông tin người khám không hợp lệ.");
+        Map<String, Object> details = (Map<String, Object>) raw;
+        require(BOOKING_DETAIL_KEYS.containsAll(details.keySet()), "Trường thông tin người khám không được hỗ trợ.");
+        Map<String, Object> clean = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : details.entrySet()) {
+            int max = Set.of("address", "extra_note").contains(entry.getKey()) ? 500 : 100;
+            clean.put(entry.getKey(), text(entry.getValue(), entry.getKey(), max, 0));
+        }
+        return clean;
     }
 
     private String writeJson(Object value) {
