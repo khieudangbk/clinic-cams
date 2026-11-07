@@ -1517,6 +1517,131 @@ td small {
 .facility-content .notice {
   font-size: 14px;
 }
+/* 8.20–8.21 / 10.5 Booking and authentication. */
+.booking-form {
+  max-width: 700px;
+  padding-block: 20px 35px;
+}
+.booking-summary {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: #f6f8f9;
+  padding: 15px;
+  margin-bottom: 25px;
+}
+.booking-summary > img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.booking-summary h1 {
+  font-size: 20px;
+  line-height: 30px;
+  color: #337ab7;
+  margin: 2px 0 8px;
+}
+.booking-summary p {
+  font-size: 14px;
+  margin: 3px 0;
+}
+.booking-summary small {
+  font-size: 12px;
+  color: #666;
+}
+.booking-time {
+  color: #666;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.booking-form label {
+  font-weight: 400;
+  font-size: 13px;
+}
+.booking-form input,
+.booking-form textarea {
+  border-color: #4bcadc;
+  border-width: 1px;
+  border-radius: 3px;
+  min-height: 44px;
+  padding: 10px;
+  font-size: 14px;
+}
+.booking-form input::placeholder,
+.booking-form textarea::placeholder {
+  color: #666;
+}
+.input-with-icon {
+  display: flex;
+  align-items: center;
+  border: 1px solid #4bcadc;
+  border-radius: 3px;
+  padding-left: 10px;
+  color: #666;
+}
+.input-with-icon input {
+  border: 0;
+  min-height: 42px;
+}
+.radio-group {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.radio-group legend {
+  font-size: 14px;
+  font-weight: 400;
+}
+.radio-group label {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  margin: 0;
+}
+.radio-group input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  accent-color: #0075ff;
+  margin: 0;
+}
+.gender {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.form-helper {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+}
+.booking-cta {
+  width: 100%;
+  height: 48px;
+  background: var(--cta);
+  color: #41370f;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px #0005;
+}
+.booking-cta:hover,
+.booking-cta:active {
+  background: #ffa319;
+}
+.terms-line {
+  font-size: 12px;
+  text-align: center;
+  color: #666;
+  margin: 15px 0;
+}
 .auth-card {
   max-width: 510px;
   padding: 30px;
@@ -1551,6 +1676,124 @@ td small {
 .demo-accounts p,
 .demo-accounts ul {
   font-size: 12px;
+}
+.badge {
+  font-size: 11px;
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 20px;
+  padding: 5px 9px;
+  background: #f1f6fa;
+  color: #377499;
+}
+.badge.pending {
+  background: #fff3d5;
+  color: #966e22;
+}
+.badge.confirmed {
+  background: #e5f1fc;
+  color: #3a79a8;
+}
+.badge.arrived {
+  background: #e4f4f1;
+  color: #2e8776;
+}
+.badge.completed {
+  background: #e7f4eb;
+  color: #3a8255;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 25px 0;
+}
+.stat-grid > div {
+  border: 1px solid #f1f1f1;
+  box-shadow: var(--common-shadow);
+  border-radius: 16px;
+  padding: 22px;
+  background: linear-gradient(135deg, transparent 75%, var(--mint) 75%, transparent 80%), #fff;
+  transition: transform 0.15s ease;
+}
+.stat-grid > div:hover {
+  transform: translateY(-2px);
+}
+.stat-grid small {
+  display: block;
+  color: #6c8794;
+  font-size: 14px;
+}
+.stat-grid strong {
+  display: block;
+  font-size: 31px;
+  font-weight: 600;
+  color: var(--deep);
+  margin-top: 10px;
+}
+.appointment-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.appointment-toolbar label {
+  margin: 0;
+  min-width: 160px;
+  flex: 1;
+}
+.appointment-toolbar button {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.row-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 145px;
+}
+.row-actions button {
+  border: 1px solid #b7dce3;
+  color: #308a9c;
+  padding: 6px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.row-actions button.danger-text {
+  color: #a64a55;
+  border-color: #edd6d9;
+}
+.audit-list article {
+  border-left: 3px solid #addde4;
+  padding: 5px 15px;
+  margin: 20px 0;
+}
+.audit-list small {
+  display: block;
+  margin-top: 5px;
+  color: #888;
+  font-size: 12px;
+}
+.audit-list p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.details-list {
+  font-size: 11px;
+  min-width: 160px;
+}
+.details-list > div {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.details-list dt {
+  color: #888;
+}
+.details-list dd {
+  margin: 0;
 }
 /* 8.28–8.29 / 10.7–10.8 Editorial layouts. */
 .handbook > h1 {
@@ -1881,6 +2124,9 @@ td small {
   .listing-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .booking-form {
+    width: 700px;
+  }
   .content-narrow {
     width: 768px;
   }
@@ -1954,6 +2200,9 @@ td small {
   .auth-card {
     width: 510px;
   }
+  .booking-form {
+    width: 700px;
+  }
   .content-narrow {
     width: 850px;
   }
@@ -2024,6 +2273,9 @@ td small {
   }
   .listing-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .booking-form {
+    width: 700px;
   }
   .auth-card {
     width: 510px;
@@ -2141,6 +2393,9 @@ td small {
   }
   .listing-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .booking-form {
+    max-width: 700px;
   }
   .content-narrow {
     max-width: 850px;
@@ -2385,6 +2640,18 @@ td small {
   .search-filters button {
     font-size: 12px;
     padding: 10px 12px;
+  }
+  .stat-grid {
+    gap: 10px;
+  }
+  .stat-grid > div {
+    padding: 15px;
+  }
+  .stat-grid small {
+    font-size: 13px;
+  }
+  .stat-grid strong {
+    font-size: 26px;
   }
   .public-info-cards {
     grid-template-columns: 1fr;
@@ -2863,6 +3130,54 @@ td small {
     font-size: 14px;
     line-height: 24px;
   }
+  .booking-summary {
+    padding: 12px;
+    gap: 12px;
+  }
+  .booking-summary > img {
+    width: 80px;
+    height: 80px;
+  }
+  .booking-summary h1 {
+    font-size: 17px;
+    line-height: 25px;
+  }
+  .booking-summary p {
+    font-size: 12px;
+  }
+  .booking-summary small {
+    font-size: 10px;
+  }
+  .booking-time {
+    flex-wrap: wrap;
+    font-size: 11px !important;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .booking-form .form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .booking-form input {
+    font-size: 13px;
+  }
+  .booking-form .gender {
+    gap: 10px;
+  }
+  .booking-form .gender label {
+    font-size: 12px;
+  }
+  .booking-cta {
+    height: 44px;
+  }
+  .radio-group {
+    gap: 15px;
+  }
+  .radio-group label {
+    font-size: 13px;
+  }
   .auth-card {
     padding: 22px;
     margin: 20px 15px;
@@ -2875,6 +3190,33 @@ td small {
   .auth-card .logo {
     font-size: 27px;
     margin-bottom: 20px;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .stat-grid > div {
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stat-grid small {
+    font-size: 13px;
+  }
+  .stat-grid strong {
+    font-size: 24px;
+    margin: 0;
+  }
+  .appointment-toolbar label {
+    min-width: 130px;
+  }
+  .appointment-toolbar .outline {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .row-actions {
+    min-width: 135px;
   }
   .toast {
     right: 12px;

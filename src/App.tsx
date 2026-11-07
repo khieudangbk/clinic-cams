@@ -12,7 +12,8 @@ import {
   Facilities,
   FacilityDetail,
 } from './pages/Discovery';
-import { Auth } from './pages/Booking';
+import { Auth, Booking } from './pages/Booking';
+import Appointments from './pages/Appointments';
 import { Handbook, Article, Service, Assistant, Information } from './pages/Content';
 export default function App() {
   const { ready, error, catalog } = useApp();
@@ -56,9 +57,11 @@ export default function App() {
         <Route path="/bac-si" element={<DoctorList />} />
         <Route path="/tim-kiem" element={<DoctorList />} />
         <Route path="/bac-si/:id" element={<DoctorDetail />} />
+        <Route path="/dat-lich-kham/:id" element={<Booking />} />
         <Route path="/co-so-y-te" element={<Facilities />} />
         <Route path="/co-so-y-te/cams" element={<FacilityDetail />} />
         <Route path="/dang-nhap" element={<Auth />} />
+        <Route path="/lich-hen" element={<Appointments />} />
         <Route path="/cam-nang" element={<Handbook />} />
         <Route path="/cam-nang/:id" element={<Article />} />
         <Route path="/dich-vu/:id" element={<Service />} />
