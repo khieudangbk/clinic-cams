@@ -230,7 +230,36 @@ public class CamsAppointmentService {
         Map<String, Object> before = toJson(appointment);
         String reason;
 
-        {
+        if (action.equals("cancel") || action.equals("reschedule")) {
+            require(actor.getRole() == CamsRole.patient || actor.getRole() == CamsRole.receptionist,
+                    "Bạn không có quyền thực hiện thao tác này.", 403, "forbidden");
+            require(appointment.getStatus() == AppointmentStatus.pending
+                    || appointment.getStatus() == AppointmentStatus.confirmed,
+                    "Lịch không còn được đổi/hủy.", 409, "invalid_transition");
+            reason = actor.getRole() == CamsRole.receptionist
+                    ? text(data.get("reason"), "Lý do đổi/hủy", 300)
+                    : text(data.getOrDefault("reason", "Bệnh nhân yêu cầu"), "Lý do", 300);
+            CamsSlot currentSlot = slotRepository.findById(appointment.getSlotId()).orElseThrow();
+            if (actor.getRole() == CamsRole.patient) {
+                int cutoffHours = setting("cutoff_hours");
+                boolean inTime = java.time.Duration.between(clock.now(), currentSlot.getStartsAt())
+                        .compareTo(java.time.Duration.ofHours(cutoffHours)) >= 0;
+                require(inTime, "Phải thao tác trước giờ hẹn ít nhất " + cutoffHours + " giờ.", 409, "cutoff");
+                if (action.equals("reschedule")) {
+                    require(appointment.getRescheduleCount() < setting("max_reschedules"),
+                            "Đã hết số lần đổi lịch.", 409, "reschedule_limit");
+                }
+            }
+            if (action.equals("reschedule")) {
+                long newSlotId = integer(data.get("slot_id"), "Khung giờ mới");
+                require(newSlotId != appointment.getSlotId(), "Cần chọn khung giờ khác.");
+                CamsSlot newSlot = catalogService.validateSlot(newSlotId, appointment.getId());
+                appointment.setSlotId(newSlot.getId());
+                appointment.setRescheduleCount(appointment.getRescheduleCount() + 1);
+            } else {
+                appointment.setStatus(AppointmentStatus.cancelled);
+            }
+        } else {
             require(actor.getRole() == CamsRole.receptionist, "Bạn không có quyền thực hiện thao tác này.", 403,
                     "forbidden");
             Map<String, AppointmentStatus[]> transitions = Map.of(
