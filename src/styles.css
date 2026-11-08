@@ -1044,6 +1044,10 @@ td small {
   color: #b7b7b7;
   flex-shrink: 0;
 }
+.footer-grid .demo-disclaimer {
+  font-size: 12px;
+  color: #888;
+}
 .footer-links {
   display: grid;
   align-content: start;
@@ -1702,6 +1706,11 @@ td small {
   background: #e7f4eb;
   color: #3a8255;
 }
+.badge.cancelled,
+.badge.noshow {
+  background: #f9e7e9;
+  color: #af515b;
+}
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2149,8 +2158,229 @@ td small {
   font-size: 10px;
   letter-spacing: 1.5px;
 }
+.staff-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.staff-title h1 {
+  margin-bottom: 5px;
+}
+.staff-title p {
+  font-size: 14px;
+  color: #7b939e;
+}
+.staff-date {
+  background: white;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 11px;
+}
+.dashboard-welcome {
+  background: linear-gradient(110deg, var(--deep), var(--primary));
+  color: #fff;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+.dashboard-welcome h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.dashboard-welcome p {
+  font-size: 14px;
+  margin: 0;
+  color: var(--soft);
+}
+.range-switch {
+  display: flex;
+  background: var(--mint);
+  padding: 4px;
+  border-radius: 10px;
+}
+.range-switch button {
+  padding: 8px 13px;
+  border-radius: 7px;
+  color: var(--deep);
+}
+.range-switch button.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.stat-grid.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.day-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  overflow: auto;
+  min-height: 200px;
+  padding-top: 20px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 43px,
+    var(--mint) 43px,
+    var(--mint) 44px
+  );
+}
+.day-chart > div {
+  min-width: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  color: #77909a;
+}
+.day-chart span {
+  height: 18px;
+}
+.day-chart small {
+  font-size: 12px;
+  white-space: nowrap;
+  padding-block: 8px;
+}
+.day-bar {
+  background: var(--primary);
+  width: 15px;
+  border-radius: 3px 3px 0 0;
+}
+.status-chart {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+  min-height: 210px;
+}
+.donut {
+  width: 145px;
+  height: 145px;
+  position: relative;
+  flex-shrink: 0;
+}
+.donut svg {
+  width: 100%;
+  height: 100%;
+}
+.donut > strong {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 29px;
+}
+.donut > strong > small {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8298a3;
+}
+.status-counts {
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  font-size: 14px;
+}
+.status-counts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+.status-counts span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+.status-counts i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.doctor-ranking {
+  margin: 18px 0;
+}
+.doctor-ranking > span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 10px;
+}
+.doctor-ranking > div {
+  height: 6px;
+  background: var(--mint);
+  border-radius: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.doctor-ranking i {
+  height: 100%;
+  display: block;
+  background: var(--primary);
+  border-radius: 5px;
+}
+.see-more-link {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 14px;
+  background: var(--soft);
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--deep);
+}
 .staff-main .content-narrow {
   margin: 0;
+}
+.doctor-picker {
+  max-width: 350px;
+}
+.inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.inline-form label {
+  margin: 0;
+  flex: 1;
+}
+.specialty-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+.specialty-edit-grid form {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+}
+.specialty-edit-grid label {
+  margin: 0;
+  flex: 1;
+}
+.edit-user {
+  border-top: 1px solid #ddd;
+  padding: 25px 0;
+  margin-top: 20px;
+  max-width: 500px;
+}
+.edit-user button {
+  margin-right: 10px;
 }
 /* Responsive values from DESIGN.md §4, §9. */
 @media (min-width: 577px) {
@@ -2515,6 +2745,15 @@ td small {
   .staff-main {
     padding: 25px 20px;
   }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .stat-grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .specialty-edit-grid {
+    grid-template-columns: 1fr 1fr;
+  }
   .footer-grid {
     grid-template-columns: 40% 26% 29%;
     gap: 2.5%;
@@ -2749,6 +2988,13 @@ td small {
   .staff-main {
     padding: 20px 15px;
   }
+  .staff-title {
+    display: block;
+  }
+  .staff-date {
+    display: inline-block;
+    margin-bottom: 15px;
+  }
   .stat-grid {
     gap: 10px;
   }
@@ -2767,6 +3013,12 @@ td small {
   .staff-main > header span {
     display: block;
     margin-top: 10px;
+  }
+  .specialty-edit-grid {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-welcome h2 {
+    font-size: 19px;
   }
   .public-info-cards {
     grid-template-columns: 1fr;
@@ -3085,6 +3337,9 @@ td small {
   }
   .footer-grid .logo small {
     display: none;
+  }
+  .footer-grid .demo-disclaimer {
+    font-size: 11px;
   }
   .footer-app {
     font-size: 12px;
@@ -3474,6 +3729,60 @@ td small {
   }
   .staff-main > header span {
     display: none;
+  }
+  .dashboard-grid {
+    gap: 15px;
+  }
+  .stat-grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-grid.four > div {
+    display: block;
+  }
+  .stat-grid.four small {
+    font-size: 10px;
+    min-height: 30px;
+  }
+  .stat-grid.four strong {
+    margin-top: 7px;
+    font-size: 27px;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .status-chart {
+    gap: 15px;
+  }
+  .donut {
+    width: 130px;
+    height: 130px;
+  }
+  .status-counts {
+    font-size: 10px;
+  }
+  .staff-title h1 {
+    font-size: 23px;
+  }
+  .dashboard-welcome {
+    padding: 20px;
+  }
+  .dashboard-welcome h2 {
+    font-size: 18px;
+  }
+  .staff-date {
+    font-size: 10px;
+  }
+  .range-switch {
+    flex: 1;
+  }
+  .range-switch button {
+    flex: 1;
+  }
+  .inline-form {
+    flex-wrap: wrap;
+  }
+  .inline-form .primary {
+    font-size: 12px;
   }
   .modal {
     padding: 22px;
