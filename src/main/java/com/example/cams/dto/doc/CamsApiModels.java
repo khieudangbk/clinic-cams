@@ -30,6 +30,9 @@ public final class CamsApiModels {
     public record OkResponse(@Schema(example = "true") boolean ok) {
     }
 
+    @Schema(description = "Kết quả tạo mới, trả về id.")
+    public record CreatedIdResponse(@Schema(description = "Id bản ghi vừa tạo.", example = "12") long id) {
+    }
 
     // ---------------------------------------------------------------- users & session
 
@@ -278,8 +281,36 @@ public final class CamsApiModels {
             @Schema(example = "Đã lưu mẫu tuần. Lịch hẹn đã tồn tại được giữ nguyên.") String message) {
     }
 
+    @Schema(description = "Danh sách nhân sự (bác sĩ, lễ tân, quản lý).")
+    public record UserListResponse(List<UserInfo> users) {
+    }
 
+    @Schema(description = "Tạo tài khoản nhân sự.")
+    public record CreateStaffUserRequest(
+            @Schema(allowableValues = { "doctor", "receptionist" }) String role,
+            @Schema(description = "Họ tên, 1-100 ký tự.", example = "BS. Lê D") String name,
+            @Schema(description = "Email hợp lệ, không trùng.", example = "d@cams.local") String email,
+            @Schema(description = "Mật khẩu 10-128 ký tự.", example = "Demo@12345") String password,
+            @JsonProperty("specialty_id") @Schema(description = "Bắt buộc khi role = doctor.", example = "1") Long specialtyId) {
+    }
 
+    @Schema(description = "Cập nhật tài khoản nhân sự; chỉ gửi các trường cần đổi.")
+    public record UpdateStaffUserRequest(
+            @Schema(description = "Họ tên mới, 1-100 ký tự.") String name,
+            @Schema(description = "1 = hoạt động, 0 = khóa.", allowableValues = { "0", "1" }) Integer active,
+            @JsonProperty("specialty_id") @Schema(description = "Chuyên khoa mới; null để bỏ chuyên khoa.", nullable = true) Long specialtyId) {
+    }
 
+    @Schema(description = "Tạo mới hoặc đổi tên chuyên khoa.")
+    public record UpsertSpecialtyRequest(
+            @Schema(description = "Bỏ trống để tạo mới; có giá trị để đổi tên chuyên khoa đó.", nullable = true) Long id,
+            @Schema(description = "Tên chuyên khoa, 1-100 ký tự.", example = "Nhi khoa") String name) {
+    }
 
+    @Schema(description = "Cập nhật cấu hình; chỉ gửi các khóa cần đổi, ít nhất một khóa.")
+    public record UpdateSettingsRequest(
+            @JsonProperty("slot_minutes") @Schema(description = "Độ dài mỗi khung giờ (phút), 5-120.", example = "30") Integer slotMinutes,
+            @JsonProperty("cutoff_hours") @Schema(description = "Phải đổi/hủy trước giờ hẹn tối thiểu bao nhiêu giờ, 0-72.", example = "2") Integer cutoffHours,
+            @JsonProperty("max_reschedules") @Schema(description = "Số lần đổi lịch tối đa, 0-10.", example = "2") Integer maxReschedules) {
+    }
 }
